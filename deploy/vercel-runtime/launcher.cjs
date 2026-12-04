@@ -95,8 +95,9 @@ module.exports = async function launch(req, res) {
     const { Sandbox } = require('@vercel/sandbox');
     const release = JSON.parse(await readFile(path.join(__dirname, 'release.json'), 'utf8'));
     // Project-local names isolate production data from preview builds.
-    const name = process.env.VERCEL_ENV === 'production' ? 'failureforge-workbench' : `failureforge-preview-${release.hash.slice(0, 12)}`;
-    const sandbox = await Sandbox.getOrCreate({name, resume:true, persistent:true, runtime:'python3.13',
+    const name = process.env.VERCEL_ENV === 'production' ? 'failureforge-workbench-py313' : `failureforge-py313-${release.hash.slice(0, 12)}`;
+    // A named sandbox keeps its initial image on resume. Pin the image containing the tested native stack.
+    const sandbox = await Sandbox.getOrCreate({name, resume:true, persistent:true, image:'vercel/sandbox/python:al-3.13.1',
       ports:[8000], resources:{vcpus:2}, timeout:45 * 60_000, snapshotExpiration:7 * 86400_000, keepLastSnapshots:{count:1}});
     const endpoint = new URL(sandbox.domain(8000));
     if (endpoint.protocol !== 'https:') throw new Error('Workspace needs HTTPS');
