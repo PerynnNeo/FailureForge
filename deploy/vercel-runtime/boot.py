@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 import sys
@@ -15,6 +16,7 @@ import urllib.request
 
 
 HOME = Path('/vercel/sandbox/failureforge')
+ENV = HOME / 'env-py313'
 PORT = 8000
 
 
@@ -49,15 +51,21 @@ def install(archive, revision):
         with tarfile.open(archive, 'r:gz') as package:
             package.extractall(release, filter='data')
         progress(revision, 'python')
-        env = HOME / 'venv'
+        env = ENV
+        uv = shutil.which('uv')
         if not (env / 'bin/python').is_file():
-            subprocess.run([sys.executable, '-m', 'venv', str(env)], check=True)
+            # Managed interpreters can omit ensurepip. The image supplies uv/pip for installing wheels.
+            create = ([uv, 'venv', '--python', sys.executable, str(env)] if uv else
+                      [sys.executable, '-m', 'venv', '--without-pip', str(env)])
+            subprocess.run(create, check=True)
         if not ctypes.util.find_library('OSMesa'):
             progress(revision, 'graphics')
-            subprocess.run(['sudo', 'dnf', 'install', '-y', 'mesa-libOSMesa'], check=True)
+            subprocess.run(['sudo', '-n', 'dnf', 'install', '-y', 'mesa-libOSMesa'], check=True)
         # The shared venv holds pinned wheels only. PYTHONPATH chooses the release per server process.
         progress(revision, 'solvers')
-        subprocess.run([str(env / 'bin/python'), '-m', 'pip', '--disable-pip-version-check', 'install',
+        installer = ([uv, 'pip', 'install', '--python', str(env / 'bin/python')] if uv else
+                     [sys.executable, '-m', 'pip', '--disable-pip-version-check', '--python', str(env / 'bin/python'), 'install'])
+        subprocess.run([*installer,
                         '--only-binary=:all:', '-c', str(release / 'environment-app-lock.txt'),
                         'fastapi', 'pydantic', 'uvicorn', 'numpy', 'scipy', 'mujoco==3.8.1', 'imageio-ffmpeg==0.6.0'], check=True)
         encoder = subprocess.check_output([str(env / 'bin/python'), '-c',
@@ -95,11 +103,11 @@ def run(args):
                 time.sleep(0.1)
             else:
                 raise RuntimeError('The previous workbench is still finishing requests')
-        env = {**os.environ, 'PATH': str(HOME / 'venv/bin') + ':' + os.environ['PATH'],
+        env = {**os.environ, 'PATH': str(ENV / 'bin') + ':' + os.environ['PATH'],
                'PYTHONPATH': str(release / 'src'), 'FAILUREFORGE_DATA_DIR': str(HOME / 'data'),
                'FAILUREFORGE_GUEST_TICKET_ONLY': '1', 'FAILUREFORGE_ORIGINS': args.origin,
                'MUJOCO_GL': 'osmesa', 'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'}
-        command = [str(HOME / 'venv/bin/python'), '-m', 'uvicorn', '--factory', 'failureforge.hosted:create_hosted_app',
+        command = [str(ENV / 'bin/python'), '-m', 'uvicorn', '--factory', 'failureforge.hosted:create_hosted_app',
                    '--host', '0.0.0.0', '--port', str(PORT), '--no-access-log']
         progress(revision, 'server')
         child = subprocess.Popen(command, cwd=release, env=env)
