@@ -20,11 +20,15 @@ export default function BrowserWorkbench({route='/test'}: {route?: string}) {
   const [error,setError]=useState(''), [storage,setStorage]=useState(''), [busy,setBusy]=useState(false);
   const [source,setSource]=useState<string>();
   const input=useRef<HTMLInputElement>(null), workspaceGeneration=useRef(0), working=useRef(false);
+  const resultHeading=useRef<HTMLHeadingElement>(null), focusNewResult=useRef(false);
   function reset(d: Definition,filename?: string) {
     workspaceGeneration.current++;
     setDraft(d);setProject(null);setRun(null);setHistory([]);setSource(filename);setError('');
   }
   useEffect(()=>{reset(template(route));},[route]);
+  useEffect(()=>{
+    if(run && focusNewResult.current){focusNewResult.current=false;resultHeading.current?.focus();}
+  },[run]);
   useEffect(()=>{
     let active=true;
     const refresh=()=>{savedProjects().then(list=>{if(active)setProjects(list);}).catch(()=>{if(active)setStorage('Browser storage is unavailable. Download your evidence after running a comparison.');});};
@@ -67,6 +71,7 @@ export default function BrowserWorkbench({route='/test'}: {route?: string}) {
       try {saved=await saveRun(item);}
       catch {setStorage('This comparison ran successfully, but browser storage is unavailable. Download the evidence to keep it.');}
       if(generation!==workspaceGeneration.current)return;
+      focusNewResult.current=true;
       setRun(saved);setProject(saved.projectId);
       setHistory(old=>[saved,...old]);
       if(saved.revision) {
@@ -113,7 +118,7 @@ export default function BrowserWorkbench({route='/test'}: {route?: string}) {
     </section>
     {storage && <Notice tone="warning">{storage}</Notice>}
     {run && <section className="card card-pad browser-results">
-      <div className="browser-tools"><h3>{run.definition.label}{run.revision?' · Revision '+run.revision:''}</h3>
+      <div className="browser-tools"><h3 tabIndex={-1} ref={resultHeading}>{run.definition.label}{run.revision?' · Revision '+run.revision:''}</h3>
         {history.length>1 && <label>Saved comparison<select value={run.id} onChange={e=>{const item=history.find(v=>v.id===e.target.value);if(item)restore(item);}}>
           {history.map(v=><option value={v.id} key={v.id}>Revision {v.revision} · {new Date(v.createdAt).toLocaleString()}</option>)}</select></label>}
         <button className="button secondary" type="button" onClick={()=>download('failureforge-'+run.id+'.json',run)}>Download evidence</button></div>

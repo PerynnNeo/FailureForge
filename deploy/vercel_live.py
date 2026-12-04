@@ -35,13 +35,17 @@ def package(root, output, scratch, npm):
             tar.addfile(info, io.BytesIO(content))
     revision = hashlib.sha256(archive.read_bytes()).hexdigest()
     (func / 'release.json').write_text(json.dumps({'hash':revision, 'built':int(time.time())}), encoding='utf-8')
-    # Keep the SDK dependencies in their native npm layout, including runtime assets and dynamic imports.
-    shutil.copy2(runtime / 'launcher.cjs', func / 'index.cjs')
+    # Vercel's Lambda loader disables require(ESM). Bundle the SDK and its ESM-only transitive imports.
+    builder = scratch / 'launcher-build'
+    builder.mkdir()
+    for name in ('launcher.cjs', 'package.json', 'package-lock.json'):
+        shutil.copy2(runtime / name, builder / name)
+    subprocess.run([npm, 'ci', '--include=dev', '--no-audit', '--no-fund'], cwd=builder, check=True)
+    subprocess.run(['node', '-e', "require('esbuild').buildSync({entryPoints:['launcher.cjs'],outfile:process.argv[1],"
+                    "platform:'node',format:'cjs',bundle:true,target:'node22',logLevel:'warning'})", str(func / 'index.js')],
+                   cwd=builder, check=True)
     shutil.copy2(runtime / 'boot.py', func / 'boot.py')
-    shutil.copy2(runtime / 'package.json', func / 'package.json')
-    shutil.copy2(runtime / 'package-lock.json', func / 'package-lock.json')
-    subprocess.run([npm, 'ci', '--omit=dev', '--no-audit', '--no-fund', '--ignore-scripts'], cwd=func, check=True)
-    (func / '.vc-config.json').write_text(json.dumps({'runtime':'nodejs22.x', 'handler':'index.cjs',
+    (func / '.vc-config.json').write_text(json.dumps({'runtime':'nodejs22.x', 'handler':'index.js',
             'launcherType':'Nodejs', 'maxDuration':300, 'shouldAddHelpers':True}), encoding='utf-8')
     page = output / 'static/live/index.html'
     page.parent.mkdir(parents=True, exist_ok=True)

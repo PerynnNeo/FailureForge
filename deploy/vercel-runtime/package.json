@@ -4,5 +4,8 @@
   "type": "module",
   "dependencies": {
     "@vercel/sandbox": "5.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

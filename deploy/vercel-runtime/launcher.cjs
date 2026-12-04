@@ -1,5 +1,4 @@
 // The Vercel function only provisions the workbench. Uploads and videos go directly to it.
-const { Sandbox } = require('@vercel/sandbox');
 const { randomBytes } = require('node:crypto');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
@@ -78,6 +77,7 @@ module.exports = async function launch(req, res) {
   res.setHeader('Set-Cookie', `${cookieName}=${identity}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000`);
   let stage = 'compute';
   try {
+    const { Sandbox } = require('@vercel/sandbox');
     const release = JSON.parse(await readFile(path.join(__dirname, 'release.json'), 'utf8'));
     // Project-local names isolate production data from preview builds.
     const name = process.env.VERCEL_ENV === 'production' ? 'failureforge-workbench' : `failureforge-preview-${release.hash.slice(0, 12)}`;
