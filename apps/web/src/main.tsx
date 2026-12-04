@@ -32,8 +32,8 @@ function SiteRouter() {
       return;
     }
     document.title = inWorkspace
-      ? 'FailureForge · Investigation workspace'
-      : 'FailureForge — Find where robots fail.';
+      ? 'FailureForge · Prototype workbench'
+      : 'FailureForge · Discover and test prototype scenarios';
   }, [inWorkspace, route]);
 
   return inWorkspace

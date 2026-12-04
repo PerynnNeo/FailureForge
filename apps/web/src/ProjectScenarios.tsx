@@ -164,8 +164,9 @@ export default function ProjectScenarios({ project, query, dirty, onProjectSaved
       <button type="button" className="project-inline-button" onClick={() => showGeneration(latest?.id ?? '')}>
         {latest ? 'Open the latest batch' : 'Start a new batch'}</button></Notice>}
     {showSetup && <section className="project-panel">
-      <header className="project-panel-header"><div><h3>Set up your what-if tests</h3>
-        <p>Start with an ordinary run of your prototype. Each simulation compares one proposed change with that starting point.</p></div></header>
+      <header className="project-panel-header"><div><h3>{thermal ? 'Test a thermal operating condition' : 'Discover scenarios for this prototype'}</h3>
+        <p>{thermal ? 'Enter an enclosure temperature or a cooling change to compare the rod with its reference run.' :
+          'Describe how people use the prototype. The local AI suggests conditions worth testing and questions about missing information.'}</p></div></header>
       <div className="project-form-stack">
         {dirty && <Notice tone="warning">Save your project changes before generating or running a scenario.</Notice>}
         <div className="scenario-reference"><label className="project-field"><span>Starting point</span>
@@ -203,7 +204,7 @@ export default function ProjectScenarios({ project, query, dirty, onProjectSaved
             aria-label="Refresh generator and reference availability"><Icon name="refresh" size={15}/>Check again</button>
         </div>}
         {error && <Notice tone="error">{error}</Notice>}
-        {baseline && !thermal && <p className="scenario-run-scope">The planner aims for five what-if cases. Supported cases run on the CPU. The results explain which ideas need more data or a different model.</p>}
+        {baseline && !thermal && <p className="scenario-run-scope">The planner aims for five testable cases when the reference supports them. The CPU solver compares each supported change with the reference. Other ideas stay in the batch with the data or model they need.</p>}
         <div className="scenario-actions"><button type="button" className="button primary" disabled={!canGenerate}
           onClick={() => void generate(Boolean(baseline))}><Icon name="search" size={16}/>{busy || generating ? 'Preparing cases…' :
             baseline ? 'Run what-if tests' : 'Generate ideas from brief'}</button>

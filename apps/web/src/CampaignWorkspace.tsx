@@ -58,7 +58,7 @@ export function CampaignList({ rows, loading, error, retry, onBenchmark, benchma
   const [filter, setFilter] = useState('all');
   const filtered = filterCampaignHistory(rows, query, filter);
   return <>
-    <SectionHeading title="Campaigns" description="Test a project across conditions, compare outcomes and inspect the recorded runs." action={<div className="analysis-actions">
+    <SectionHeading title="Campaigns" description="Run a saved project across a set of operating conditions. Open a campaign to compare measurements and see which conditions it covered." action={<div className="analysis-actions">
       {!benchmarkOpen && <HelpTutorial title="Campaign tutorial" steps={campaignListGuide(filtered.length > 0)}/>}
       <button type="button" data-tour="campaign-benchmark" className="button secondary" onClick={onBenchmark}>New bowl benchmark</button>
       <NewCampaignLink/>

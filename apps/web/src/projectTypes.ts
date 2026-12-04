@@ -63,7 +63,7 @@ export const stageOptions: { value: EntryStage; title: string; short: string; de
 ];
 export const analysisOptions: { value: AnalysisType; title: string; description: string; boundary: string }[] = [
   { value: 'robot_behavior', title: 'Robot behavior', description: 'Does the robot complete its task when conditions change?', boundary: 'Use the project’s Analysis tab to run supported motion studies and calibration with explicit model inputs. The LIBERO policy benchmark is available in Campaigns.' },
-  { value: 'structural', title: 'Strength & deformation', description: 'Could a part bend, yield, or break under specified loads?', boundary: 'Model a fixed-base beam with specified geometry, elastic modulus, and loads. Review predicted deflection and compare revisions in the Analysis tab.' },
+  { value: 'structural', title: 'Strength & deformation', description: 'How far does a beam bend when the load moves or changes?', boundary: 'The structural solver predicts elastic bending in a beam clamped at one end. Supply its dimensions, stiffness and applied loads to compare deflection across cases.' },
   { value: 'thermal', title: 'Heat & cooling', description: 'Could a component exceed its temperature limit?', boundary: 'Model a steady-state rod with a fixed left temperature. Set the right surface temperature or specify the surrounding fluid temperature and end-face heat transfer coefficient.' },
 ];
 export const assetKinds: { value: AssetKind; title: string; hint: string }[] = [

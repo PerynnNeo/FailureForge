@@ -29,7 +29,7 @@ cd ../..
 .venv/Scripts/python.exe -m failureforge dev --synthetic
 ```
 
-Open **http://127.0.0.1:8000** for the landing page, then choose **Start a project** (project list: `http://127.0.0.1:8000/#/projects`). The existing benchmark remains under **Campaigns**. The landing page includes an illustrative interactive 3D scene; its artwork is not recorded robot evidence. The explicit `--synthetic` flag starts a separate diagnostic worker. Choose **Synthetic validation** in the campaign form to exercise the application. All such results and bundles carry a synthetic label. They contain a mathematical diagnostic trace and no fabricated robot videos.
+Open **http://127.0.0.1:8000** to watch two synchronized, recorded packaging-lift simulations and inspect the first sample outside the hold tolerance. Choose **Start a project** for your own prototype, **Try the shelf example** for a supplied model, or **Open workbench** for your saved projects and campaigns. The bowl benchmark is available under **Campaigns**. The explicit `--synthetic` flag starts a separate diagnostic worker. Choose **Synthetic validation** in the campaign form to exercise the application. Its results and bundles carry a synthetic label and contain a mathematical diagnostic trace.
 
 To inspect existing evidence without running any worker:
 

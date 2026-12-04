@@ -82,6 +82,8 @@ export function projectNextAction(project: Project, history: RunSummary[], disco
 
   const priorRun = history.find(run => run.status === 'completed');
   const previous = reviewIdeas || (priorRun && { label: 'View result from revision ' + priorRun.project_revision, href: runLink(priorRun) });
+  const askPlanner = discovery.provider.available && !discovery.batches.length
+    ? { label: 'Find scenarios with local AI', href: home + '?tab=scenarios' } : undefined;
   const phases = project.task_phases ?? [];
   const prepared = phases.find(phase => phase.conditions.some(condition => condition.test));
   if (prepared) return {
@@ -91,10 +93,16 @@ export function projectNextAction(project: Project, history: RunSummary[], disco
   };
   if (project.entry_stage === 'concept' && project.robot_source === 'custom' && !project.assets.length && !project.parameters.length) {
     const recorded = phases.flatMap(phase => phase.conditions);
+    const phaseAction = { label: phases.length ? 'Open task phases' : 'Describe a task phase', href: home + '?tab=phases' };
+    if (askPlanner && !phases.length && !previous) return {
+      title: 'Find conditions worth testing',
+      description: 'Use your brief to ask the local AI what could change during use. Its suggestions can help you decide what to model or measure first.',
+      action: askPlanner, alternative: phaseAction,
+    };
     return {
       title: recorded.length ? 'Follow up on your recorded condition' : 'Describe one situation your design must handle',
       description: recorded[0]?.next_step || 'Choose a moment in the task. Write what could change and how you would tell if the design still works.',
-      action: { label: phases.length ? 'Open task phases' : 'Describe a task phase', href: home + '?tab=phases' }, alternative: previous,
+      action: phaseAction, alternative: previous || askPlanner,
     };
   }
   if (project.analysis_type === 'robot_behavior' && !project.robot_template &&
@@ -102,7 +110,7 @@ export function projectNextAction(project: Project, history: RunSummary[], disco
       !project.assets.some(asset => asset.kind === 'measurements')) return {
     title: 'Add the model for your first motion test',
     description: 'Upload the robot’s URDF under Robot description. You can then choose a joint and the position you want it to reach.',
-    action: files, alternative: previous,
+    action: files, alternative: previous || askPlanner,
   };
 
   const setup = project.analysis_type === 'structural' ? 'Enter the beam dimensions, material stiffness and applied load to calculate how far it bends.' :
@@ -112,6 +120,6 @@ export function projectNextAction(project: Project, history: RunSummary[], disco
   return {
     title: priorRun ? 'Test the new version of your design' : 'Run your first simulation',
     description: setup + ' Use your usual operating conditions first so you have a result to compare with later.',
-    action: firstRun, alternative: previous,
+    action: firstRun, alternative: previous || askPlanner,
   };
 }

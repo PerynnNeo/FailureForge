@@ -80,6 +80,12 @@ export const projectGuide: TutorialStep[] = [
     action: 'Choose a phase and record the conditions an engineer mentions. Identify a test, a measurement to collect, or a limitation of the model for each one.',
   },
   {
+    target: 'project-discovery',
+    title: 'Discover scenarios',
+    body: 'Describe how the prototype will be used. The local AI can suggest operating changes from the brief alone. A completed reference supplies the model and settings for a simulation.',
+    action: 'Choose a starting point to run supported cases. Open a saved batch to inspect what ran and which ideas need more information.',
+  },
+  {
     target: 'project-files',
     title: 'Prepare your files',
     body: 'If you have a source file, select its purpose to see the accepted formats. A drawing can document geometry, a robot description can describe joints, and a measurement file can record a physical test.',

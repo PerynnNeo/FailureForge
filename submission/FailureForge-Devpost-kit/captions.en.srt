@@ -1,0 +1,240 @@
+1
+00:00:00,230 --> 00:00:02,225
+Watch this robot pick up the black bowl
+
+2
+00:00:02,225 --> 00:00:03,325
+and put it on the plate.
+
+3
+00:00:03,717 --> 00:00:07,242
+Now imagine a technician takes
+the main camera down for cleaning.
+
+4
+00:00:07,653 --> 00:00:09,408
+How precisely does it have to go back?
+
+5
+00:00:09,764 --> 00:00:13,899
+FailureForge helps engineers test
+questions like that in simulation
+
+6
+00:00:13,899 --> 00:00:15,679
+before they change the hardware.
+
+7
+00:00:16,730 --> 00:00:19,185
+Start in Campaigns and
+open the bowl benchmark.
+
+8
+00:00:19,578 --> 00:00:22,183
+Our prototype is a simulated Panda arm.
+
+9
+00:00:22,483 --> 00:00:25,703
+Its controller uses a main
+camera and a camera on the wrist
+
+10
+00:00:25,703 --> 00:00:27,223
+to choose its next moves.
+
+11
+00:00:27,661 --> 00:00:29,546
+First, check that it can do the job.
+
+12
+00:00:29,866 --> 00:00:33,786
+From this starting position, the
+bowl reaches the plate in 89 steps.
+
+13
+00:00:34,928 --> 00:00:37,313
+Next, choose which parts
+of the setup can vary.
+
+14
+00:00:37,616 --> 00:00:39,341
+We let the main camera move sideways
+
+15
+00:00:39,341 --> 00:00:41,241
+and the scene get brighter or darker.
+
+16
+00:00:41,667 --> 00:00:43,892
+FailureForge tries eight combinations,
+
+17
+00:00:44,292 --> 00:00:46,332
+each from the same two starting positions.
+
+18
+00:00:46,792 --> 00:00:48,952
+The robot and its instructions stay fixed.
+
+19
+00:00:49,348 --> 00:00:51,673
+One run times out. But two things changed.
+
+20
+00:00:51,973 --> 00:00:52,613
+Which one mattered?
+
+21
+00:00:53,688 --> 00:00:56,923
+Open the case and ask FailureForge
+to try smaller changes.
+
+22
+00:00:57,442 --> 00:00:59,277
+It restores the original lighting.
+
+23
+00:00:59,617 --> 00:01:02,917
+Moving only the main
+camera 7.74 millimeters
+
+24
+00:01:02,917 --> 00:01:04,537
+still produces the timeout.
+
+25
+00:01:05,058 --> 00:01:07,353
+The camera stays in that
+position for the run.
+
+26
+00:01:07,633 --> 00:01:11,113
+Moving its mount changes the picture
+the controller uses to steer.
+
+27
+00:01:12,127 --> 00:01:14,742
+Watch the same starting
+position in both runs.
+
+28
+00:01:15,062 --> 00:01:16,782
+Here are the two main camera recordings.
+
+29
+00:01:17,213 --> 00:01:18,938
+On the left, the robot finishes.
+
+30
+00:01:19,338 --> 00:01:20,798
+On the right, the run continues.
+
+31
+00:01:21,233 --> 00:01:23,748
+Switch to the wrist view to
+see the gripper approach.
+
+32
+00:01:24,168 --> 00:01:26,728
+The wrist camera mount is
+unchanged in both runs.
+
+33
+00:01:27,165 --> 00:01:30,360
+The shifted run uses all 280 steps
+
+34
+00:01:30,360 --> 00:01:31,660
+without completing the task.
+
+35
+00:01:32,605 --> 00:01:33,940
+Does that happen every time?
+
+36
+00:01:34,260 --> 00:01:37,080
+We freeze the camera setting
+and try ten starting positions
+
+37
+00:01:37,080 --> 00:01:38,840
+the search has never seen.
+
+38
+00:01:39,165 --> 00:01:40,730
+Seven succeed both ways.
+
+39
+00:01:40,990 --> 00:01:42,670
+One times out only with the shift.
+
+40
+00:01:42,870 --> 00:01:45,250
+Two actually succeed only with the shift.
+
+41
+00:01:45,638 --> 00:01:47,893
+That gives an engineer a
+specific camera placement
+
+42
+00:01:47,893 --> 00:01:49,233
+to test on the bench.
+
+43
+00:01:50,345 --> 00:01:53,570
+Export the case and another
+engineer gets the starting state,
+
+44
+00:01:53,910 --> 00:01:56,610
+settings, traces, and
+both camera recordings.
+
+45
+00:01:56,969 --> 00:01:59,624
+We tested that handoff.
+On the qualified GPU,
+
+46
+00:02:00,084 --> 00:02:02,744
+a fresh run from the
+archive, with networking off,
+
+47
+00:02:03,024 --> 00:02:04,564
+reproduced both outcomes.
+
+48
+00:02:05,688 --> 00:02:08,463
+This is our Frankenstein
+entry for Kiroween.
+
+49
+00:02:08,674 --> 00:02:10,929
+We stitched a vision-language
+robot controller,
+
+50
+00:02:11,189 --> 00:02:14,729
+a physics simulator, and an
+experiment workbench into one tool.
+
+51
+00:02:15,052 --> 00:02:19,367
+Kiro built and tested the synchronized
+comparison for project campaigns.
+
+52
+00:02:19,667 --> 00:02:23,987
+Its review also fixed how the workbench
+displays a robot's acceptance check.
+
+53
+00:02:24,310 --> 00:02:26,545
+Open the saved bowl
+case in the judge build
+
+54
+00:02:26,545 --> 00:02:28,645
+and watch the two cameras for yourself.

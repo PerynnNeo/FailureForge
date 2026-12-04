@@ -23,6 +23,17 @@ test('an explicitly prepared phase comparison takes precedence over an empty sim
   assert.match(next.action.href, /tab=phases$/);
 });
 
+test('a new brief offers AI discovery when available and still offers task phases', () => {
+  const concept = { ...project, entry_stage: 'concept' };
+  const online = { ...discovery, provider: { available: true } };
+  const next = projectNextAction(concept, [], online);
+  assert.match(next.action.href, /tab=scenarios$/);
+  assert.match(next.alternative.href, /tab=phases$/);
+  assert.equal(projectNextAction(concept, [], discovery).alternative, undefined);
+  const begun = { ...concept, task_phases: [{ name: 'Hold', conditions: [] }] };
+  assert.match(projectNextAction(begun, [], online).action.href, /tab=phases$/);
+});
+
 test('a saved generation with executions stays visible after a plan-only generation', () => {
   const plan = { ...batch, id: 'plan', candidates: [], run_supported: false };
   const next = projectNextAction(project, [run], { ...discovery, batches: [plan, batch] });
