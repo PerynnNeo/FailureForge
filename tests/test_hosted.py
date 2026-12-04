@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import importlib.util
 import os
 import secrets
@@ -9,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from failureforge.hosted import COOKIE, create_hosted_app
-from failureforge.hosted_ticket import mint, redeem
+from failureforge.hosted_ticket import mint, mint_for_owner, redeem
 from failureforge.persistence import Store
 
 
@@ -17,6 +18,14 @@ HOST = "https://workspace.example.org"
 LAUNCH = "https://failureforge.example.org"
 PROJECT = {"name": "Enclosed sensor", "entry_stage": "prototype", "analysis_type": "thermal",
            "goal": "Check the enclosure temperature", "success_criteria": "Keep the sensor below its temperature limit"}
+
+
+def test_trusted_launcher_digest_resumes_the_same_owner(tmp_path):
+    identity = secrets.token_hex(32)
+    owner = hashlib.sha256(b'failureforge-visitor-v1\0' + bytes.fromhex(identity)).hexdigest()
+    for ticket in (mint(tmp_path, identity, 'project', LAUNCH), mint_for_owner(tmp_path, owner, 'project', LAUNCH)):
+        assert redeem(tmp_path, owner, LAUNCH) is None
+        assert redeem(tmp_path, ticket, LAUNCH) == (owner, 'project')
 
 
 def restore(client, token):

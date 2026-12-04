@@ -1,5 +1,5 @@
 // The Vercel function only provisions the workbench. Uploads and videos go directly to it.
-const { randomBytes } = require('node:crypto');
+const { createHash, randomBytes } = require('node:crypto');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 
@@ -61,13 +61,11 @@ async function ensureWorkbench(sandbox, release, origin) {
 }
 
 async function mint(sandbox, revision, identity, start, origin) {
-  const proc = await sandbox.runCommand({cmd:`${root}/env-sqlite313/bin/python`,
-    args:['-m', 'failureforge.hosted_ticket', '--start', start, '--origin', origin],
-    env:{PYTHONPATH:`${root}/releases/${revision}/src`, FAILUREFORGE_DATA_DIR:`${root}/data`},
-    stdin:true, detached:true});
-  await proc.writeStdin(identity + '\n');
-  await proc.closeStdin();
-  const done = await proc.wait();
+  // Only the one-way workspace identifier crosses the trusted command API. The browser secret stays here.
+  const owner = createHash('sha256').update('failureforge-visitor-v1\0').update(Buffer.from(identity, 'hex')).digest('hex');
+  const done = await sandbox.runCommand({cmd:`${root}/env-sqlite313/bin/python`,
+    args:['-m', 'failureforge.hosted_ticket', '--owner-digest', owner, '--start', start, '--origin', origin],
+    env:{PYTHONPATH:`${root}/releases/${revision}/src`, FAILUREFORGE_DATA_DIR:`${root}/data`}});
   if (done.exitCode !== 0) throw new Error('Workspace admission unavailable');
   const {ticket} = JSON.parse(await done.stdout());
   if (!/^[0-9a-f]{64}$/.test(ticket)) throw new Error('Invalid admission response');

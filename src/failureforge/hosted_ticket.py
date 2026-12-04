@@ -28,13 +28,20 @@ def connect(root: Path):
 
 
 def mint(root: Path, identity: str, start: str, origin: str) -> str:
-    if not HEX64.fullmatch(identity) or start not in DESTINATIONS:
+    if not HEX64.fullmatch(identity):
+        raise ValueError("Invalid workspace identity.")
+    owner = hashlib.sha256(b"failureforge-visitor-v1\0" + bytes.fromhex(identity)).hexdigest()
+    return mint_for_owner(root, owner, start, origin)
+
+
+def mint_for_owner(root: Path, owner: str, start: str, origin: str) -> str:
+    """Trusted host operation. Browser requests can redeem only the generated one-time ticket."""
+    if not HEX64.fullmatch(owner) or start not in DESTINATIONS:
         raise ValueError("Invalid workspace identity or launch destination.")
     parsed = urlsplit(origin)
     if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None or parsed.password is not None
             or parsed.query or parsed.path or parsed.fragment or not re.fullmatch(r"[A-Za-z0-9.-]+(?::[0-9]+)?", parsed.netloc)):
         raise ValueError("The workspace handoff needs its exact HTTPS launch origin.")
-    owner = hashlib.sha256(b"failureforge-visitor-v1\0" + bytes.fromhex(identity)).hexdigest()
     ticket = secrets.token_hex(32)
     digest = hashlib.sha256(ticket.encode("ascii")).hexdigest()
     now = int(time.time())
@@ -65,14 +72,17 @@ def main():
     parser.add_argument("--start", required=True, choices=tuple(DESTINATIONS))
     parser.add_argument("--origin", default=os.environ.get("FAILUREFORGE_LAUNCH_ORIGIN", ""),
                         help="Exact HTTPS origin of the launch page")
-    parser.add_argument("--identity-file", type=Path, help="Read the visitor secret from this file instead of stdin")
+    method = parser.add_mutually_exclusive_group()
+    method.add_argument("--identity-file", type=Path, help="Read the visitor secret from this file instead of stdin")
+    method.add_argument("--owner-digest", help="Accept a one-way owner identifier from the trusted launcher")
     args = parser.parse_args()
-    if args.identity_file:
-        identity = args.identity_file.read_text(encoding="ascii").strip()
-    else:
-        identity = sys.stdin.readline(67).strip()
+    root = Path(os.environ.get("FAILUREFORGE_DATA_DIR", "data"))
     try:
-        ticket = mint(Path(os.environ.get("FAILUREFORGE_DATA_DIR", "data")), identity, args.start, args.origin)
+        if args.owner_digest is not None:
+            ticket = mint_for_owner(root, args.owner_digest, args.start, args.origin)
+        else:
+            identity = (args.identity_file.read_text(encoding="ascii") if args.identity_file else sys.stdin.readline(67)).strip()
+            ticket = mint(root, identity, args.start, args.origin)
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps({"ticket": ticket}))
