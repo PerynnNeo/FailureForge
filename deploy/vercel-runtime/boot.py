@@ -33,6 +33,13 @@ def current():
         return {}
 
 
+def progress(revision, stage, failed=False):
+    progress_file = HOME / f'{revision}.progress'
+    temp = progress_file.with_suffix('.tmp')
+    temp.write_text(json.dumps({'stage': stage, 'failed': failed}))
+    temp.replace(progress_file)
+
+
 def install(archive, revision):
     release = HOME / 'releases' / revision
     if not (release / '.installed').is_file():
@@ -41,12 +48,15 @@ def install(archive, revision):
         release.mkdir(parents=True, exist_ok=True)
         with tarfile.open(archive, 'r:gz') as package:
             package.extractall(release, filter='data')
+        progress(revision, 'python')
         env = HOME / 'venv'
         if not (env / 'bin/python').is_file():
             subprocess.run([sys.executable, '-m', 'venv', str(env)], check=True)
         if not ctypes.util.find_library('OSMesa'):
+            progress(revision, 'graphics')
             subprocess.run(['sudo', 'dnf', 'install', '-y', 'mesa-libOSMesa'], check=True)
         # The shared venv holds pinned wheels only. PYTHONPATH chooses the release per server process.
+        progress(revision, 'solvers')
         subprocess.run([str(env / 'bin/python'), '-m', 'pip', '--disable-pip-version-check', 'install',
                         '--only-binary=:all:', '-c', str(release / 'environment-app-lock.txt'),
                         'fastapi', 'pydantic', 'uvicorn', 'numpy', 'scipy', 'mujoco==3.8.1', 'imageio-ffmpeg==0.6.0'], check=True)
@@ -71,6 +81,7 @@ def run(args):
         state = current()
         if healthy() and (state.get('revision') == revision or state.get('built', 0) > args.built):
             return
+        progress(revision, 'release')
         release = install(args.archive, revision)
         if healthy():
             pid = state.get('pid')
@@ -90,6 +101,7 @@ def run(args):
                'MUJOCO_GL': 'osmesa', 'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'}
         command = [str(HOME / 'venv/bin/python'), '-m', 'uvicorn', '--factory', 'failureforge.hosted:create_hosted_app',
                    '--host', '0.0.0.0', '--port', str(PORT), '--no-access-log']
+        progress(revision, 'server')
         child = subprocess.Popen(command, cwd=release, env=env)
         for _ in range(120):
             if healthy():
@@ -103,6 +115,7 @@ def run(args):
         record = HOME / 'active.tmp'
         record.write_text(json.dumps({'revision': revision, 'pid': child.pid, 'built': args.built}))
         record.replace(HOME / 'active.json')
+        progress(revision, 'ready')
     # Keep the detached SDK command attached to its server across function invocations.
     child.wait()
 
@@ -112,4 +125,12 @@ if __name__ == '__main__':
     parser.add_argument('archive', type=Path)
     parser.add_argument('built', type=int)
     parser.add_argument('origin')
-    run(parser.parse_args())
+    args = parser.parse_args()
+    try:
+        run(args)
+    except Exception:
+        revision = args.archive.name.removesuffix('.tar.gz')
+        marker = HOME / f'{revision}.progress'
+        if marker.exists():
+            progress(revision, json.loads(marker.read_text())['stage'], failed=True)
+        raise

@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = '/vercel/sandbox/failureforge';
 const cookieName = '__Host-ff-return';
 const targets = new Set(['project', 'shelf', 'workspace', 'campaign']);
-const checkReady = `import json, pathlib, sys, time, urllib.request
+const checkReady = `import fcntl, json, pathlib, sys, time, urllib.request
 root, revision, built, seconds = sys.argv[1:]
 deadline = time.monotonic() + int(seconds)
 while True:
@@ -17,18 +17,33 @@ while True:
                 if json.load(r).get('mode') == 'guest':
                     print(state['revision']); sys.exit(0)
     except (OSError, ValueError, KeyError): pass
+    if not int(seconds):
+        try:
+            with (pathlib.Path(root) / 'boot.lock').open() as lock:
+                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError: sys.exit(3)
+        except OSError: pass
+    if int(seconds) > 0:
+        try:
+            status = json.loads((pathlib.Path(root) / (revision + '.progress')).read_text())
+            if status.get('failed') or time.monotonic() >= deadline:
+                print(status['stage']); sys.exit(2 if status.get('failed') else 1)
+        except (OSError, ValueError, KeyError): pass
     if time.monotonic() >= deadline: sys.exit(1)
     time.sleep(1)`;
 
 async function ready(sandbox, release, seconds) {
   const cmd = await sandbox.runCommand('python', ['-c', checkReady, root, release.hash, String(release.built), String(seconds)]);
-  const revision = cmd.exitCode === 0 ? (await cmd.stdout()).trim() : '';
-  return /^[0-9a-f]{64}$/.test(revision) ? revision : undefined;
+  const result = (await cmd.stdout()).trim();
+  if (cmd.exitCode === 0 && /^[0-9a-f]{64}$/.test(result)) return {revision:result};
+  const stage = ['release','python','graphics','solvers','server'].includes(result) ? result : 'release';
+  return {stage, failed:cmd.exitCode === 2, installing:cmd.exitCode === 3};
 }
 
 async function ensureWorkbench(sandbox, release, origin) {
   const running = await ready(sandbox, release, 0);
-  if (running) return running;
+  if (running.revision) return running;
+  if (running.installing) return ready(sandbox, release, 25);
   const archive = `${root}/packages/${release.hash}.tar.gz`;
   const boot = `${root}/packages/${release.hash}.py`;
   // Concurrent launches can share a cold start. Publish complete files by atomic rename.
@@ -42,7 +57,7 @@ async function ensureWorkbench(sandbox, release, origin) {
   const publish = await sandbox.runCommand('python', ['-c', 'import os,sys; a,b,n=sys.argv[1:]; os.replace(a+"."+n,a); os.replace(b+"."+n,b)', archive, boot, nonce]);
   if (publish.exitCode !== 0) throw new Error('Could not install release files');
   await sandbox.runCommand({cmd:'python', args:[boot, archive, String(release.built), origin], detached:true});
-  return ready(sandbox, release, 125);
+  return ready(sandbox, release, 25);
 }
 
 async function mint(sandbox, revision, identity, start, origin) {
@@ -86,10 +101,14 @@ module.exports = async function launch(req, res) {
     const endpoint = new URL(sandbox.domain(8000));
     if (endpoint.protocol !== 'https:') throw new Error('Workspace needs HTTPS');
     stage = 'runtime';
-    const revision = await ensureWorkbench(sandbox, release, endpoint.origin);
-    if (!revision) return reply(503, {detail:'The workbench is still starting. Retry in a moment, or run a browser test now.'});
+    const startup = await ensureWorkbench(sandbox, release, endpoint.origin);
+    if (!startup.revision) {
+      if (startup.failed) console.error('Workbench installation failed', startup.stage);
+      return reply(startup.failed ? 503 : 202, {stage:startup.stage,
+        detail:startup.failed ? 'The workspace could not finish setup. Retry or run an instant test.' : 'The workbench is starting.'});
+    }
     stage = 'session';
-    const ticket = await mint(sandbox, revision, identity, start, origin);
+    const ticket = await mint(sandbox, startup.revision, identity, start, origin);
     return reply(200, {action:new URL('/api/workspace/enter', endpoint).href, ticket});
   } catch (error) {
     // SDK error messages may contain request metadata. Emit only the class and HTTP status.

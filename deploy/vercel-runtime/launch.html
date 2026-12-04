@@ -14,9 +14,17 @@ button.addEventListener('click', async () => {
   status.textContent = 'Starting your workspace. The first launch can take a few minutes.';
   try {
     const start = new URLSearchParams(location.search).get('start') || 'workspace';
-    const response = await fetch('/live/launch?start=' + encodeURIComponent(start), {method:'POST', headers:{'X-FailureForge-Launch':'1'}});
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.detail || 'The workspace could not start. Please retry.');
+    const stages = {release:'Preparing the workbench files',python:'Installing Python',graphics:'Installing the camera renderer',solvers:'Installing the simulation tools',server:'Starting the project server'};
+    let result;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const response = await fetch('/live/launch?start=' + encodeURIComponent(start), {method:'POST', headers:{'X-FailureForge-Launch':'1'}});
+      result = await response.json();
+      if (!response.ok) throw new Error(result.detail || 'The workspace could not start. Please retry.');
+      if (response.status !== 202) break;
+      status.textContent = (stages[result.stage] || 'Starting the workbench') + '…';
+      await new Promise(resolve => setTimeout(resolve, 6000));
+    }
+    if (!result.ticket) throw new Error('Setup is taking longer than expected. Retry to check progress.');
     const endpoint = new URL(result.action);
     if (endpoint.protocol !== 'https:' || endpoint.pathname !== '/api/workspace/enter' || !/^[0-9a-f]{64}$/.test(result.ticket)) throw new Error('The workspace returned an invalid session. Please retry.');
     const form = document.createElement('form'); form.method = 'post'; form.action = endpoint.href;
