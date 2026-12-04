@@ -1,8 +1,13 @@
+import { publicDemo } from './publicDemo';
+
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 
 export async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  if (publicDemo && !['GET', 'HEAD'].includes((options?.method ?? 'GET').toUpperCase())) {
+    throw new ApiError('The public demo displays saved evidence. Open a private workbench to make changes.', 405);
+  }
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 12000);
   try {
@@ -22,7 +27,8 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
     return response.json() as Promise<T>;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    throw new Error('The API is unreachable. Start the local service and try again.');
+    throw new Error(publicDemo ? 'The recorded evidence could not be loaded. Check your connection and try again.'
+      : 'The workbench could not reach its API. Check the server connection and try again.');
   } finally { window.clearTimeout(timeout); }
 }
 

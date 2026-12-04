@@ -7,7 +7,7 @@ export type PhaseReview = {
   submitted_condition: { phase_id: string; condition_id: string } | null;
 };
 
-function PhaseAnswers({ phases, submitted }: {
+export function PhaseAnswers({ phases, submitted }: {
   phases: TaskPhase[]; submitted?: PhaseReview['submitted_condition'];
 }) {
   if (!phases.length) return <p>No task phases were saved on this revision.</p>;

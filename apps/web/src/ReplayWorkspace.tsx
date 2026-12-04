@@ -1,3 +1,4 @@
+import { publicDemo } from './publicDemo';
 import { useEffect, useRef, useState } from 'react';
 import { formatTime, label, request } from './api';
 import { Icon, Loading, Notice, Status } from './components';
@@ -19,8 +20,8 @@ type Batch = {
 };
 const active = (status: string) => status === 'running' || status === 'queued';
 
-export default function ReplayWorkspace({ projectId, batchId, runId }: {
-  projectId: string; batchId: string | null; runId: string | null;
+export default function ReplayWorkspace({ projectId, batchId, runId, showPhysicalTrial = false }: {
+  projectId: string; batchId: string | null; runId: string | null; showPhysicalTrial?: boolean;
 }) {
   const base = '/projects/' + encodeURIComponent(projectId) + '/analysis';
   const [batch, setBatch] = useState<Batch | null>(null);
@@ -117,7 +118,7 @@ export default function ReplayWorkspace({ projectId, batchId, runId }: {
             <strong>{detail.assessment_error ? 'Inconclusive' : outcome === true ? 'Passed' : outcome === false ? 'Failed' : 'Measurement only'}</strong>}</div>
           {(detail.error || detail.assessment_error) && <Notice tone="warning">{detail.error || detail.assessment_error}</Notice>}
           <RunVisual run={detail} runPath={path}/>
-          <HardwareTrialCheck projectId={projectId} run={detail}/>
+          <HardwareTrialCheck projectId={projectId} run={detail} initiallyOpen={showPhysicalTrial}/>
           <details><summary>Recorded inputs and acceptance checks</summary><pre>{JSON.stringify({inputs:detail.inputs, criteria:detail.result?.criteria, summary:detail.result?.summary ?? detail.result?.metrics}, null, 2)}</pre></details>
           {detail.evidence_hash && <a className="button secondary" href={'/api'+path+'/bundle'} download><Icon name="download" size={16}/>Download evidence bundle</a>}
         </> : !runError && <Loading/>}
@@ -135,7 +136,7 @@ export default function ReplayWorkspace({ projectId, batchId, runId }: {
           {compareOpen && <CompareWithReference key={selected + '/' + (requestedRun?.id ?? '')} base={base} runs={batch.runs} field={batch.field}
             reference={requestedRun ?? reference} selectedId={selected} stationLink={requestedRun ? stationLink ?? undefined : undefined}/>}
         </details>}
-        {batch.crossed_design && <a className="text-link" href={'#' + base + '?' + new URLSearchParams({setup: 'campaign', crossed: batchId})}>Reuse crossed setup</a>}
+        {!publicDemo && batch.crossed_design && <a className="text-link" href={'#' + base + '?' + new URLSearchParams({setup: 'campaign', crossed: batchId})}>Reuse crossed setup</a>}
         <CampaignCoverage projectId={projectId} batchId={batchId} status={batch.status}/>
         {key && <label className="project-field"><span>Compare measured quantity</span><select value={key} onChange={e => setMetric(e.target.value)}>
           {metrics.map(k => <option key={k} value={k}>{label(k)}</option>)}</select></label>}

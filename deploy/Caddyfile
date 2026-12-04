@@ -1,0 +1,13 @@
+{$FAILUREFORGE_DOMAIN} {
+	header {
+		Cache-Control "private, no-store"
+		CDN-Cache-Control "no-store"
+		Vercel-CDN-Cache-Control "no-store"
+	}
+	basic_auth bcrypt FailureForge {
+		{env.FAILUREFORGE_BASIC_USER} {env.FAILUREFORGE_BASIC_HASH}
+	}
+	reverse_proxy app:8000 {
+		header_up Authorization "Bearer {env.FAILUREFORGE_API_TOKEN}"
+	}
+}

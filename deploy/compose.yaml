@@ -1,0 +1,47 @@
+name: failureforge-private
+
+services:
+  app:
+    build:
+      context: ..
+    restart: unless-stopped
+    environment:
+      FAILUREFORGE_API_TOKEN: ${FAILUREFORGE_API_TOKEN:?Set the private API bearer token}
+      FAILUREFORGE_ORIGINS: ${FAILUREFORGE_ORIGINS:?Set the HTTPS workbench origin}
+    volumes:
+      - app-data:/var/lib/failureforge
+    networks:
+      - backend
+
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      FAILUREFORGE_DOMAIN: ${FAILUREFORGE_DOMAIN:?Set the workbench hostname}
+      FAILUREFORGE_BASIC_USER: ${FAILUREFORGE_BASIC_USER:?Set the browser login name}
+      FAILUREFORGE_BASIC_HASH: ${FAILUREFORGE_BASIC_HASH:?Set the bcrypt password hash}
+      FAILUREFORGE_API_TOKEN: ${FAILUREFORGE_API_TOKEN:?Set the private API bearer token}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - public
+      - backend
+
+networks:
+  public:
+  backend:
+    internal: true
+
+volumes:
+  app-data:
+  caddy-data:
+  caddy-config:

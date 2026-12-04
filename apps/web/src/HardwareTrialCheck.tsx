@@ -1,3 +1,4 @@
+import { publicDemo } from './publicDemo';
 import { useEffect, useState } from 'react';
 import { label, request } from './api';
 import type { RunDetail } from './analysisInputs';
@@ -10,8 +11,8 @@ type Report = {asset_sha256: string; rows: {metric: string; unit: string; protot
   maximum: number; physical_verdict: string; simulation_verdict: string; agreement: string; differing_settings: string[]}[]};
 const fmt = (value: number) => Number(value.toPrecision(6)).toString();
 
-export function HardwareTrialCheck({projectId, run}: {projectId: string; run: RunDetail}) {
-  const [open, setOpen] = useState(false);
+export function HardwareTrialCheck({projectId, run, initiallyOpen = false}: {projectId: string; run: RunDetail; initiallyOpen?: boolean}) {
+  const [open, setOpen] = useState(initiallyOpen);
   const [catalog, setCatalog] = useState<Catalog>();
   const [asset, setAsset] = useState('');
   const [report, setReport] = useState<Report>();
@@ -19,7 +20,7 @@ export function HardwareTrialCheck({projectId, run}: {projectId: string; run: Ru
   const [retry, setRetry] = useState(0);
   const path = '/projects/' + encodeURIComponent(projectId) + '/analysis/' + encodeURIComponent(run.id) + '/hardware-trials';
   useEffect(() => {
-    if (!open) return;
+    if (!open || publicDemo) return;
     let current = true;
     setError(''); setReport(undefined);
     if (asset) {
@@ -31,10 +32,10 @@ export function HardwareTrialCheck({projectId, run}: {projectId: string; run: Ru
     return () => {current = false;};
   }, [open, path, asset, retry]);
   if (run.status !== 'completed' || run.assessment_error || !run.evidence_hash) return null;
-  return <details onToggle={e => setOpen(e.currentTarget.open)}><summary>Check against a physical trial</summary>
+  return <details open={open} onToggle={e => setOpen(e.currentTarget.open)}><summary>Check against a physical trial</summary>
     {open && <div className="project-form-stack">
       <FrozenTrialCheck key={path} path={path + '/predictions'} assets={catalog?.assets ?? []}/>
-      <details><summary>Compare a CSV against recorded acceptance limits</summary>
+      {!publicDemo && <details><summary>Compare a CSV against recorded acceptance limits</summary>
       {error && <Notice tone="error">{error} <button type="button" className="project-inline-button" onClick={() => setRetry(n => n + 1)}>Retry</button></Notice>}
       {!error && !catalog && <Loading/>}
       {catalog && (Object.keys(catalog.metrics).length ? <>
@@ -54,7 +55,7 @@ export function HardwareTrialCheck({projectId, run}: {projectId: string; run: Ru
             {row.differing_settings.length > 0 && <small>Check {row.differing_settings.map(label).join(', ')}</small>}</td>
         </tr>)}</tbody></table></div><a className="text-link" href={'/api' + path + '/' + encodeURIComponent(asset)} download="hardware-comparison.json">Download comparison and evidence hashes</a></>}
       </> : <p>This run has no numeric acceptance limit supported by the CSV template.</p>)}
-      </details>
+      </details>}
     </div>}
   </details>;
 }

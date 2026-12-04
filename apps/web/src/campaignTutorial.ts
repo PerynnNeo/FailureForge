@@ -144,7 +144,7 @@ export function campaignDetailGuide(campaign: Campaign): TutorialStep[] {
   return steps;
 }
 
-export function caseGuide(canRerun: boolean): TutorialStep[] {
+export function caseGuide(canRerun: boolean, readOnly = false): TutorialStep[] {
   const steps: TutorialStep[] = [
     {
       target: 'case-evidence', title: 'Compare the same starting state',
@@ -152,11 +152,11 @@ export function caseGuide(canRerun: boolean): TutorialStep[] {
     },
     {
       target: 'case-reduction', title: 'Find a smaller change that still fails',
-      body: 'Read the accepted and rejected changes here after a reduction. To start one, use Reduce witness above the tabs before requesting confirmation. It checks the original failure, tries smaller changes and verifies the retained setting.',
+      body: readOnly ? 'Read the camera displacement and lighting for each proposal. An accepted proposal still produced the original failure.' : 'Read the accepted and rejected changes here after a reduction. To start one, use Reduce witness above the tabs before requesting confirmation. It checks the original failure, tries smaller changes and verifies the retained setting.',
     },
     {
       target: 'case-confirmation', title: 'Test whether the effect holds on new states',
-      body: 'Confirm case above the tabs freezes the chosen setting and queues 20 episodes on ten new starting states. When they finish, check here for how often the change caused a new failure or helped a state succeed.',
+      body: readOnly ? 'The same frozen configuration was tested on ten new starting states. Compare outcomes to see where the change caused a timeout or helped the robot succeed.' : 'Confirm case above the tabs freezes the chosen setting and queues 20 episodes on ten new starting states. When they finish, check here for how often the change caused a new failure or helped a state succeed.',
     },
     {
       target: 'case-provenance', title: 'Identify the saved configuration',

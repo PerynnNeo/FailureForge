@@ -1,3 +1,4 @@
+import { publicDemo } from './publicDemo';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { post, request } from './api';
@@ -72,6 +73,10 @@ export function useCameraReplay(path: string, active: boolean): CameraReplayStat
       try {
         let result = await replayRequest(path);
         if (!current) return;
+        if (publicDemo && result.status !== 'ready') {
+          setReplay({status: 'unavailable', description: 'This saved run has no published camera recording.'});
+          setRequestError(''); return;
+        }
         if (!submitted && (result.status === 'available' || (result.status === 'failed' && retryFailed.current))) {
           submitted = true; retryFailed.current = false;
           setReplay({ ...result, status: 'rendering', description: 'Preparing the two camera views from this run.' });

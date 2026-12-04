@@ -14,6 +14,12 @@ Projects accept concepts, CAD designs, robot models, existing simulations, and p
 
 The fixed LIBERO/SmolVLA benchmark runs separately. It supports three search strategies, matched reference comparisons, bounded reduction, held-out confirmation, fresh paired reruns, recorded cameras and verified case exports. Its live worker checks the target host's qualification record before starting a campaign. [Watch the 42-second demo](output/demo/failureforge-demo.mp4) · [See measured results from the RTX 5090](docs/execution-host-results.md) · [Set up an execution host](docs/robotics-setup.md).
 
+## Deploy to Vercel
+
+The default Vercel site opens a recorded workbench. Visitors can play the bowl robot’s synchronized main and wrist cameras, compare lift and thermal runs, inspect a physical trial, and download the original robot case. Playback works with the laptop and GPU switched off.
+
+Import the repository root into Vercel with the **Other** framework preset. The public demo needs no environment variables. For engineers who need to create projects and run new simulations, the same repository includes a private workbench with persistent storage and a password-protected gateway. [Deployment instructions](docs/deployment.md)
+
 ## Run on the laptop
 
 Requires Python 3.11 or 3.12 and Node 22 or later. These commands install the lightweight application; they do not download models or install CUDA.
@@ -147,9 +153,9 @@ Expired jobs become interrupted. `failureforge resume JOB_ID` explicitly resumes
 
 On SQLite runtimes with the documented WAL fix, the store uses WAL. Older runtimes explicitly use the rollback journal and report this in `doctor`; the laptop's Python may bundle an older SQLite. The database is never intended for a network share. The repository's `Store.backup()` uses SQLite's backup API.
 
-Private deployment requires an API token, explicit allowed origins, and TLS through a reverse proxy. `FAILUREFORGE_API_TOKEN` enables bearer authentication; `FAILUREFORGE_ORIGINS` is a comma-separated allowlist. The CLI rejects a non-loopback bind without a token. The first release is intended for local access; no public service is deployed by this repository.
+Private deployment uses TLS, browser authentication and an internal bearer token. `FAILUREFORGE_ORIGINS` lists the exact browser origins allowed to write. The CLI rejects a non-loopback bind without a token. [Private workbench setup](docs/deployment.md#deploy-a-private-workbench)
 
-For the laptop browser to use the PC, keep the PC service on `127.0.0.1:8000` and forward it over your existing SSH connection: `ssh -N -L 8000:127.0.0.1:8000 USER@PC`. Then open `http://127.0.0.1:8000` on the laptop. Stop the laptop's own preview first so port 8000 is free. SSH authenticates and encrypts this connection. The bundled browser UI assumes this same-origin local/tunneled access; direct bearer-authenticated API deployment requires a separately configured gateway.
+For the laptop browser to use the PC, keep the PC service on `127.0.0.1:8000` and forward it over your existing SSH connection: `ssh -N -L 8000:127.0.0.1:8000 USER@PC`. Then open `http://127.0.0.1:8000` on the laptop. Stop the laptop's own preview first so port 8000 is free. SSH authenticates and encrypts this connection.
 
 ## Verification
 

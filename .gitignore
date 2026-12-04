@@ -17,4 +17,5 @@ vendor/
 *.log
 *.tsbuildinfo
 tmp/
+.vercel/
 

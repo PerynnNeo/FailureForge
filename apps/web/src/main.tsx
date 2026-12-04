@@ -1,8 +1,9 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import LandingPage from './LandingPage';
+import { publicDemo } from './publicDemo';
 
-const App = lazy(() => import('./App'));
+const App = lazy(() => publicDemo ? import('./PublicDemoWorkspace') : import('./App'));
 const readRoute = () => window.location.hash.slice(1) || '/';
 
 function SiteRouter() {

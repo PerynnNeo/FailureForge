@@ -1,0 +1,8 @@
+.demo-mode { color: #266349; font-size: .8rem; }
+.demo-projects { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; }
+.demo-project { display:flex; flex-direction:column; gap:10px; padding:22px; color:inherit; text-decoration:none; }
+.demo-project p, .demo-scenario p { line-height:1.6; margin:0; }
+.demo-project .text-link { margin-top:auto; }
+.demo-study-links { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 20px; }
+.demo-scenario { border-top:1px solid var(--line); padding-top:14px; }
+.demo-all-runs { margin-bottom:18px; }

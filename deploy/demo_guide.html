@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Recorded experiments · FailureForge</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#eff2ee;color:#173342;font:1.05rem/1.5 system-ui,sans-serif}
+    main{max-width:1000px;margin:auto;padding:2rem 1.25rem 4rem}h1{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.08}
+    h2{font-size:1.3rem;line-height:1.25}a{color:#00585a;text-underline-offset:3px}a:focus-visible{outline:3px solid #a84a15}
+    .case,article{background:white;border:1px solid #cad5d0;border-radius:12px;padding:1.35rem}.case{display:grid;grid-template-columns:1.5fr 1fr;gap:1.4rem;align-items:center}
+    .case img{max-height:230px;max-width:100%;border-radius:8px}.cta{display:inline-block;background:#10575a;color:white;border-radius:6px;padding:.6rem 1rem;text-decoration:none}
+    .links,.grid{display:flex;flex-wrap:wrap;gap:1rem}.grid{display:grid;grid-template-columns:repeat(2,1fr);margin:1rem 0}footer{margin-top:1.8rem}
+    @media(max-width:650px){.case,.grid{grid-template-columns:1fr}.case img{order:-1;justify-self:center}}
+  </style>
+</head>
+<body><main>
+  <a href="/">FailureForge</a>
+  <h1>Explore the recorded experiments</h1>
+  <p>Play the saved runs and inspect their inputs, measurements and evidence. This public workspace is read-only.</p>
+  <section class="case">
+    <div><h2>What happens when a robot camera moves 7.74 mm?</h2>
+      <p>From the same starting position, the reference places the bowl in 89 steps. The shifted run reaches its 280-step limit. Switch between Main and Wrist in the synchronized replay.</p>
+      <p><a class="cta" href="{{Bowl case}}">Open the bowl case</a></p>
+      <div class="links"><a href="{{Bowl campaign}}">Inspect the bowl campaign</a><a href="/bowl-evidence.html">Read the replay evidence and credits</a></div>
+    </div>
+    <img width="256" height="230" style="object-fit:contain" src="/_demo/evidence/bowl-frame.png" alt="Main camera recording of the robot carrying the bowl">
+  </section>
+  <div class="grid">
+    <article><h2>When does the rod exceed 315 K?</h2><p>Compare the reference peak of 310 K with the warmer enclosure’s 320 K peak on a shared temperature scale.</p><a href="{{Thermal comparison}}">Open thermal comparison</a></article>
+    <article><h2>When does the lift lose tolerance?</h2><p>Keep the tray and press force fixed. A half-second delay moves the lift outside its 10 mm hold tolerance.</p><a href="{{Lift comparison}}">Inspect press timing</a></article>
+    <article><h2>Does the physical trial agree?</h2><p>Compare a frozen cantilever prediction with NIST’s independent stiffness measurement and uncertainty.</p><div class="links"><a href="{{Physical trial}}">Check the published physical trial</a><a href="https://doi.org/10.6028/NIST.SP.260-227-upd1">NIST reference study</a><a href="/_demo/evidence/nist-physical-trial.json">Original measurements</a></div></article>
+    <article><h2>What is missing from a fan speed?</h2><p>Read the saved engineering question about converting an installed fan’s RPM into a cooling boundary condition.</p><a href="{{Fan calibration question}}">Read the calibration question</a></article>
+  </div>
+  <footer class="links"><a href="/#/projects">All projects</a><a href="/#/campaigns">Campaign history</a><a href="/_demo/evidence/recording-credits.txt">Recording credits</a><a href="/_demo/evidence/third-party-notices.txt">Third-party notices</a><a href="/third-party-licenses.txt">Font and 3D library licenses</a></footer>
+</main></body></html>

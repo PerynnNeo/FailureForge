@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import ForgeSceneFallback from './ForgeSceneFallback';
+import { publicDemo } from './publicDemo';
 import './landingHero.css';
 
 const ForgeScene = lazy(() => import('./ForgeScene'));
@@ -43,9 +44,9 @@ export function LandingNav({ onJump }: LandingNavProps) {
         <button type="button" onClick={() => jump('ff-workflow')}>How it works</button>
         <button type="button" onClick={() => jump('ff-replay')}>Recorded replay</button>
         <button type="button" onClick={() => jump('ff-experiments')}>Experiments</button>
-        <a className="ffh-mobile-link" href="#/workspace">Open workbench <span aria-hidden="true">↗</span></a>
+        <a className="ffh-mobile-link" href="#/workspace">{publicDemo ? 'Open saved replays' : 'Open workbench'} <span aria-hidden="true">↗</span></a>
       </nav>
-      <a className="ffh-workbench" href="#/workspace">Open workbench <span aria-hidden="true">↗</span></a>
+      <a className="ffh-workbench" href="#/workspace">{publicDemo ? 'Open saved replays' : 'Open workbench'} <span aria-hidden="true">↗</span></a>
       <button className="ffh-menu" type="button" ref={navToggle} aria-controls="ffh-navigation" aria-expanded={open}
         onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span aria-hidden="true">{open ? '−' : '+'}</span></button>
     </header>
@@ -91,8 +92,8 @@ export default function LandingHero({ onJump }: LandingNavProps) {
         <h1 id="ff-title" tabIndex={-1}>What haven’t<br/>you <em>tested?</em></h1>
         <p className="ffh-lead">Describe how your prototype will be used. A local AI suggests what could change. Test the scenarios your model supports and watch the results side by side in 3D.</p>
         <div className="ffh-actions">
-          <a className="ffh-primary" href="#/projects/new">Start a project <span aria-hidden="true">+</span></a>
-          <a className="ffh-text-link" href="#/projects/new?example=shelf">Try the shelf example <span aria-hidden="true">↗</span></a>
+          <a className="ffh-primary" href={publicDemo ? '#/workspace' : '#/projects/new'}>{publicDemo ? 'Watch the bowl replay' : 'Start a project'} <span aria-hidden="true">{publicDemo ? '↗' : '+'}</span></a>
+          <a className="ffh-text-link" href={publicDemo ? '#/projects' : '#/projects/new?example=shelf'}>{publicDemo ? 'Browse prototype studies' : 'Try the shelf example'} <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <div className="ffh-art">

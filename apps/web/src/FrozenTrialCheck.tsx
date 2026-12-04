@@ -1,3 +1,4 @@
+import { publicDemo } from './publicDemo';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { label, post, request } from './api';
 import { Loading, Notice } from './components';
@@ -131,8 +132,8 @@ function TrialReport({path, assets}: {path: string; assets: Asset[]}) {
         <p>The deterministic prediction is {item.conclusion === 'agrees' ? 'inside' : 'outside'} the stated physical measurement interval.</p>}
       <p>{item.source}</p><details><summary>Physical setup</summary><p>{item.condition_record}</p></details>
     </article>)}
-    <MeasurementForm path={path} prediction={prediction} assets={assets} onSave={reading =>
-      setReport(current => current && ({...current, measurements: [...current.measurements.filter(m => m.id !== reading.id), reading]}))}/>
+    {!publicDemo && <MeasurementForm path={path} prediction={prediction} assets={assets} onSave={reading =>
+      setReport(current => current && ({...current, measurements: [...current.measurements.filter(m => m.id !== reading.id), reading]}))}/>}
     <a className="text-link" href={'/api' + path} download="frozen-physical-trial.json">Download frozen prediction and measurement records</a>
   </section>;
 }
@@ -172,7 +173,7 @@ export function FrozenTrialCheck({path, assets}: {path: string; assets: Asset[]}
     {error && <Notice tone="error">{error} {!catalog && <button type="button" onClick={() => setRetry(n => n + 1)}>Retry</button>}</Notice>}
     {!catalog && !error && <Loading/>}
     {catalog && (catalog.observables.length ? <>
-      <details open={!catalog.predictions.length || undefined}><summary>Freeze a prediction</summary>
+      {!publicDemo && <details open={!catalog.predictions.length || undefined}><summary>Freeze a prediction</summary>
         <form className="project-form-stack" onSubmit={freeze}>
           <p>Choose the quantity your instrument measures. Save the specimen and model assumptions before entering the physical reading.</p>
           <label className="project-field"><span>Predicted quantity and station</span><select value={choice} onChange={e => setChoice(e.target.value)}>
@@ -182,10 +183,11 @@ export function FrozenTrialCheck({path, assets}: {path: string; assets: Asset[]}
           <label className="project-field"><span>Test definition and assumptions</span><textarea name="setup" required maxLength={3000}
             placeholder="Identify the source of the geometry, material, fixture, direction and measurement definition."/></label>
           <button className="button primary" disabled={busy}>{busy ? 'Freezing…' : 'Freeze prediction'}</button>
-        </form></details>
+        </form></details>}
       {catalog.predictions.length > 0 && <label className="project-field"><span>Saved prediction</span>
         <select value={selected} onChange={e => setSelected(e.target.value)}>{catalog.predictions.map(item =>
           <option value={item.id} key={item.id}>{item.prototype_id} · {item.observable.label} · {new Date(item.frozen_at).toLocaleString()}</option>)}</select></label>}
+      {publicDemo && !catalog.predictions.length && <p>No frozen physical trial was published for this run.</p>}
       {selected && <TrialReport key={selected} path={path + '/' + encodeURIComponent(selected)} assets={assets}/>}
     </> : <p>No supported physical observable was recorded on this run.</p>)}
   </div>;
