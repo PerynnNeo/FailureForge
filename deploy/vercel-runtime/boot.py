@@ -16,7 +16,7 @@ import urllib.request
 
 
 HOME = Path('/vercel/sandbox/failureforge')
-ENV = HOME / 'env-py313'
+ENV = HOME / 'env-sqlite313'
 PORT = 8000
 
 
@@ -42,6 +42,19 @@ def progress(revision, stage, failed=False):
     temp.replace(progress_file)
 
 
+def database_python(uv):
+    probe = ['-c', 'import sqlite3; assert sqlite3.connect(":memory:").execute("select 1").fetchone() == (1,)']
+    if subprocess.run([sys.executable, *probe], stderr=subprocess.DEVNULL).returncode == 0:
+        return sys.executable
+    # The provider's minimal CPython omits _sqlite3. Use a complete CPython build for all solver subprocesses.
+    if not uv:
+        raise RuntimeError('The managed interpreter lacks SQLite and uv is unavailable')
+    subprocess.run([uv, 'python', 'install', '3.13.11'], check=True)
+    python = subprocess.check_output([uv, 'python', 'find', '--managed-python', '3.13.11'], text=True).strip()
+    subprocess.run([python, *probe], check=True)
+    return python
+
+
 def install(archive, revision):
     release = HOME / 'releases' / revision
     if not (release / '.installed').is_file():
@@ -54,9 +67,10 @@ def install(archive, revision):
         env = ENV
         uv = shutil.which('uv')
         if not (env / 'bin/python').is_file():
+            python = database_python(uv)
             # Managed interpreters can omit ensurepip. The image supplies uv/pip for installing wheels.
-            create = ([uv, 'venv', '--python', sys.executable, str(env)] if uv else
-                      [sys.executable, '-m', 'venv', '--without-pip', str(env)])
+            create = ([uv, 'venv', '--python', python, str(env)] if uv else
+                      [python, '-m', 'venv', '--without-pip', str(env)])
             subprocess.run(create, check=True)
         if not ctypes.util.find_library('OSMesa'):
             progress(revision, 'graphics')
@@ -73,6 +87,8 @@ def install(archive, revision):
         ffmpeg = env / 'bin/ffmpeg'
         if not ffmpeg.exists():
             ffmpeg.symlink_to(encoder)
+        subprocess.run([str(env / 'bin/python'), '-c', 'import sqlite3, failureforge.hosted'],
+                       env={**os.environ, 'PYTHONPATH':str(release / 'src')}, check=True)
         (release / '.installed').touch()
     return release
 

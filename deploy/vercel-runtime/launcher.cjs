@@ -61,7 +61,7 @@ async function ensureWorkbench(sandbox, release, origin) {
 }
 
 async function mint(sandbox, revision, identity, start, origin) {
-  const proc = await sandbox.runCommand({cmd:`${root}/env-py313/bin/python`,
+  const proc = await sandbox.runCommand({cmd:`${root}/env-sqlite313/bin/python`,
     args:['-m', 'failureforge.hosted_ticket', '--start', start, '--origin', origin],
     env:{PYTHONPATH:`${root}/releases/${revision}/src`, FAILUREFORGE_DATA_DIR:`${root}/data`},
     stdin:true, detached:true});
