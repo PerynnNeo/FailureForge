@@ -1,0 +1,8 @@
+{
+  "name": "failureforge-vercel-launcher",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/sandbox": "5.2.0"
+  }
+}

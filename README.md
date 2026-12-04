@@ -16,9 +16,9 @@ The fixed LIBERO/SmolVLA benchmark runs separately. It supports three search str
 
 ## Deploy to Vercel
 
-The default Vercel site opens a recorded workbench. Visitors can play the bowl robot’s synchronized main and wrist cameras, compare lift and thermal runs, inspect a physical trial, and download the original robot case. Playback works with the laptop and GPU switched off.
+The Vercel site lets visitors test their own prototypes. **Test your prototype** opens an isolated CPU workbench for uploads, campaigns, measurements and rendered camera replays. The instant browser workbench also runs fresh beam, thermal and packaging-lift comparisons and saves them on the visitor’s device. Recorded robot and engineering studies remain available for inspection.
 
-Import the repository root into Vercel with the **Other** framework preset. The public demo needs no environment variables. For engineers who need to create projects and run new simulations, the same repository includes a private workbench with persistent storage and a password-protected gateway. [Deployment instructions](docs/deployment.md)
+Import the repository root into Vercel with the **Other** framework preset. The hosted workbench uses the Vercel project’s Sandbox access. A self-hosted Docker deployment is also available for longer-lived team work and separately provisioned hardware. [Deployment instructions](docs/deployment.md)
 
 ## Run on the laptop
 

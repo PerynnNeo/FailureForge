@@ -97,6 +97,8 @@ def build():
             if not recordings or not (static / "index.html").is_file():
                 raise ValueError("The public workbench build is incomplete.")
             routes = public_routes(recordings, static)
+            from vercel_live import package
+            routes = package(ROOT, output, Path(scratch), npm) + routes
         else:
             routes = private_routes(os.environ)
         (output / "config.json").write_text(json.dumps({"version": 3, "routes": routes}, indent=2), encoding="utf-8")

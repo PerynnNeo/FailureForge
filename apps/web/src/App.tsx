@@ -1,4 +1,5 @@
 import { publicDemo } from './publicDemo';
+import { hostedGuest } from './hostedSession';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { formatTime, label, methodName, post, request, shortId } from './api';
 import { BackendBadge, Empty, Icon, Loading, Notice, SectionHeading, Status } from './components';
@@ -88,19 +89,19 @@ export default function App({ route }: { route: string }) {
     {mobileMenu && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobileMenu(false)}/>}
     <aside className={`sidebar ${mobileMenu ? 'open' : ''}`}>
       <a className="brand" href="#/" aria-label="FailureForge home"><span className="brand-mark"><span/><span/><span/></span><span>Failure<span className="brand-light">Forge</span><small>PROTOTYPE TESTING</small></span></a>
-      <div className="workspace-label">WORKSPACE {!settings && <span>LOCAL</span>}</div>
+      <div className="workspace-label">WORKSPACE {!settings && <span>{hostedGuest ? 'GUEST' : 'LOCAL'}</span>}</div>
       <nav aria-label="Main navigation">
         <a className={navSection === 'overview' ? 'active' : ''} href="#/workspace" aria-current={navSection === 'overview' ? 'page' : undefined}><Icon name="overview"/>Overview</a>
         <a className={navSection === 'projects' ? 'active' : ''} href="#/projects" aria-current={navSection === 'projects' ? 'page' : undefined}><Icon name="layers"/>Projects</a>
         <a className={navSection === 'campaigns' ? 'active' : ''} href="#/campaigns" aria-current={navSection === 'campaigns' ? 'page' : undefined}><Icon name="campaign"/>Campaigns{batches.items && benchmarksLoaded && !historyError && <span className="nav-count">{history.length}</span>}</a>
         <a className={navSection === 'settings' ? 'active' : ''} href="#/settings" aria-current={navSection === 'settings' ? 'page' : undefined}><Icon name="sliders"/>Settings</a>
       </nav>
-      <div className="sidebar-bottom"><div className={`connection-dot ${connected ? 'online' : ''}`}/><div><strong>{connected === null ? 'Connecting to service' : connected ? 'Workspace connected' : 'API disconnected'}</strong><span>{!connected ? 'Local workspace service' : caseId || (campaignId && campaignId !== 'new') ? workerLabel(health) : 'Local execution workspace'}</span></div></div>
+      <div className="sidebar-bottom"><div className={`connection-dot ${connected ? 'online' : ''}`}/><div><strong>{connected === null ? 'Connecting to service' : connected ? 'Workspace connected' : 'API disconnected'}</strong><span>{caseId || (campaignId && campaignId !== 'new') ? workerLabel(health) : hostedGuest ? 'Guest simulation workspace' : 'Local execution workspace'}</span></div></div>
     </aside>
     <div className="main-shell">
       <header className="topbar"><div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileMenu(true)}><Icon name="menu"/></button><span>Workspace</span><Icon name="chevron" size={13}/><strong>{shelfRoute ? 'Shelf example' : setupBatch ? 'Campaign setup' : savedBatch ? 'Campaign results' : section === 'projects' ? route === '/projects/new' ? 'New project' : route.startsWith('/projects/') ? 'Project detail' : 'Projects' : section === 'overview' ? 'Overview' : settings ? 'Settings' : caseId ? 'Case investigation' : campaignId === 'new' ? 'New campaign' : campaignId ? 'Bowl benchmark' : 'Campaigns'}</strong></div><div className="topbar-right"><div className="avatar" aria-label="FailureForge workspace">FF</div></div></header>
       <main id="main-content">
-        {connected === false && !settings && <div className="connection-banner" role="status"><Icon name="info" size={18}/><span>API disconnected. Saved investigations will appear when the local service is running.</span><button onClick={() => void refresh()}>Retry connection</button></div>}
+        {connected === false && !settings && <div className="connection-banner" role="status"><Icon name="info" size={18}/><span>Saved investigations will appear when the workspace reconnects.</span><button onClick={() => void refresh()}>Retry connection</button></div>}
         {section === 'projects' ? <Projects route={route} notify={setToast}/> : caseId ? <CaseInspector key={caseId} id={caseId} notify={setToast}/> : campaignId === 'new' ? <NewProjectCampaign/> : campaignId ? <CampaignDetail key={campaignId} id={campaignId} notify={setToast}/> : settings ? <WorkspaceSettings preferences={preferences} health={health} catalog={catalog} connected={connected} checking={checking} lastChecked={lastChecked} refresh={refreshStatus}/> : section === 'campaigns' ? <CampaignList rows={history} loading={historyLoading} error={historyError} retry={retryHistory} benchmarkOpen={benchmarkOpen} onBenchmark={() => setBenchmarkOpen(true)}/> : <Overview rows={history} batches={batches.items} benchmarks={campaigns} benchmarksLoaded={benchmarksLoaded} loading={historyLoading} error={historyError} retry={retryHistory}/>}
       </main>
       <footer className="page-footer"><a href="#/">FailureForge home</a><a href="#/settings">Workspace settings</a></footer>
@@ -115,8 +116,8 @@ function Overview({ rows, batches, benchmarks, benchmarksLoaded, loading, error,
   loading: boolean; error: string; retry: () => void;
 }) {
   return <>
-    <SectionHeading title="Prototype workbench" description="Open a project to discover operating conditions, run supported scenarios and inspect the recorded results." action={<a className="button primary" href="#/projects/new"><Icon name="plus" size={18}/>New project</a>}/>
-    <section className="project-entry-banner"><div><h3>What could change in use?</h3><p>Open Discover scenarios in your project to ask the local AI for test ideas. For a first simulation with a model supplied, try moving the load on a shelf.</p></div><div className="project-heading-actions"><a className="button primary" href="#/projects">Open my projects</a><a className="text-link" href="#/projects/new?example=shelf">Try the shelf example</a></div></section>
+    <SectionHeading title="Prototype workbench" description={hostedGuest ? 'Upload a prototype, test its operating conditions and compare the results. This browser’s workspace cookie gives you access to your saved projects.' : 'Open a project to discover operating conditions, run supported scenarios and inspect the recorded results.'} action={<a className="button primary" href="#/projects/new"><Icon name="plus" size={18}/>New project</a>}/>
+    <section className="project-entry-banner"><div><h3>What could change in use?</h3><p>{hostedGuest ? 'Open Discover scenarios to review the operating changes your model supports.' : 'Open Discover scenarios in your project to ask the local AI for test ideas.'} For a first simulation with a model supplied, try moving the load on a shelf.</p></div><div className="project-heading-actions"><a className="button primary" href="#/projects">Open my projects</a><a className="text-link" href="#/projects/new?example=shelf">Try the shelf example</a></div></section>
     <div className="metrics-grid">
       <Metric icon="campaign" title="Project campaigns" value={batches?.length ?? '—'} detail="Suites, sweeps and environment matrices"/>
       <Metric icon="layers" title="Project runs completed" value={batches?.reduce((sum, item) => sum + item.completed, 0) ?? '—'} detail="Across saved project campaigns"/>

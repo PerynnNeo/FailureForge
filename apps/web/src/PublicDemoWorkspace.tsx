@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { label, request } from './api';
 import { CampaignDetail } from './App';
 import { campaignHistory } from './campaignHistory';
@@ -12,6 +12,8 @@ import type { Candidate } from './ScenarioReview';
 import type { Campaign } from './types';
 import './projects.css';
 import './publicDemo.css';
+
+const BrowserWorkbench = lazy(() => import('./BrowserWorkbench'));
 
 type Links = Record<string, string>;
 type Scenario = {id: string; task: string; status: string; clarifications: string[]; candidates: Candidate[]};
@@ -122,25 +124,30 @@ export default function PublicDemoWorkspace({route}: {route: string}) {
   }, [attempt]);
   const [path, query] = route.split('?');
   const [, area, id, sub] = path.split('/');
+  const testing = area === 'test';
   const projects = area === 'projects' && id !== 'new';
   const campaigns = area === 'campaigns' && id !== 'new';
   const directCase = area === 'cases' && id;
   const caseId = directCase || links?.['Bowl case'].split('/')[2];
-  const heading = projects ? 'Projects' : campaigns ? 'Campaigns' : 'Bowl replay';
+  const heading = testing ? 'Browser tests' : projects ? 'Projects' : campaigns ? 'Campaigns' : 'Bowl replay';
   return <div className="app-shell">
     {menu && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMenu(false)}/>}
     <aside className={'sidebar' + (menu ? ' open' : '')}>
       <a className="brand" href="#/" aria-label="FailureForge home"><img src="/favicon.svg" width="34" height="34" alt=""/><span>FailureForge<small>PROTOTYPE TESTING</small></span></a>
-      <div className="workspace-label">SAVED EVIDENCE</div><nav aria-label="Main navigation">
+      <div className="workspace-label">YOUR WORKSPACE</div><nav aria-label="Prototype testing">
+        <a href="/live/"><Icon name="layers"/>Full workbench</a>
+        <a className={testing ? 'active' : ''} href="#/test" aria-current={testing ? 'page' : undefined}><Icon name="sliders"/>Browser tests</a>
+      </nav><div className="workspace-label">SAVED EVIDENCE</div><nav aria-label="Recorded studies">
         <a className={heading === 'Bowl replay' ? 'active' : ''} href={links?.['Bowl case'] || '#/workspace'}><Icon name="camera"/>Bowl replay</a>
         <a className={projects ? 'active' : ''} href="#/projects"><Icon name="layers"/>Projects</a>
         <a className={campaigns ? 'active' : ''} href="#/campaigns"><Icon name="campaign"/>Campaigns</a>
         <a href="/demo.html"><Icon name="overview"/>Study guide</a>
       </nav>
     </aside>
-    <div className="main-shell"><header className="topbar"><div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMenu(true)}><Icon name="menu"/></button>Public demo <Icon name="chevron" size={14}/><strong>{heading}</strong></div><strong className="demo-mode">Read-only</strong></header>
+    <div className="main-shell"><header className="topbar"><div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMenu(true)}><Icon name="menu"/></button>Workbench <Icon name="chevron" size={14}/><strong>{heading}</strong></div>{!testing && <span className="demo-mode">Recorded evidence</span>}</header>
       <main id="main-content">
-        {!links ? <Reading error={error} retry={() => setAttempt(n => n + 1)}/> :
+        {testing ? <Suspense fallback={<Loading/>}><BrowserWorkbench route={route}/></Suspense> :
+          !links ? <Reading error={error} retry={() => setAttempt(n => n + 1)}/> :
           projects ? id ? <ProjectView id={id} analysis={sub === 'analysis'} params={new URLSearchParams(query)} links={links}/> : <Projects links={links}/> :
           campaigns ? id ? <CampaignDetail key={id} id={id} notify={() => {}}/> : <Campaigns/> :
           caseId && <CaseInspector key={caseId} id={caseId} notify={() => {}}/>}

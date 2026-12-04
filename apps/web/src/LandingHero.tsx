@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import ForgeSceneFallback from './ForgeSceneFallback';
-import { publicDemo } from './publicDemo';
+import { newPrototypeHref, publicDemo, sampleTestHref, workbenchHref } from './publicDemo';
 import './landingHero.css';
 
 const ForgeScene = lazy(() => import('./ForgeScene'));
@@ -44,9 +44,9 @@ export function LandingNav({ onJump }: LandingNavProps) {
         <button type="button" onClick={() => jump('ff-workflow')}>How it works</button>
         <button type="button" onClick={() => jump('ff-replay')}>Recorded replay</button>
         <button type="button" onClick={() => jump('ff-experiments')}>Experiments</button>
-        <a className="ffh-mobile-link" href="#/workspace">{publicDemo ? 'Open saved replays' : 'Open workbench'} <span aria-hidden="true">↗</span></a>
+        <a className="ffh-mobile-link" href={workbenchHref}>Open workbench <span aria-hidden="true">↗</span></a>
       </nav>
-      <a className="ffh-workbench" href="#/workspace">{publicDemo ? 'Open saved replays' : 'Open workbench'} <span aria-hidden="true">↗</span></a>
+      <a className="ffh-workbench" href={workbenchHref}>Open workbench <span aria-hidden="true">↗</span></a>
       <button className="ffh-menu" type="button" ref={navToggle} aria-controls="ffh-navigation" aria-expanded={open}
         onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span aria-hidden="true">{open ? '−' : '+'}</span></button>
     </header>
@@ -88,12 +88,13 @@ export default function LandingHero({ onJump }: LandingNavProps) {
     <section ref={hero} className="ffh-hero" aria-labelledby="ff-title">
       <div className="ffh-grid" aria-hidden="true"/>
       <div className="ffh-copy">
-        <p className="ffh-eyebrow">Prototype testing / Local AI</p>
+        <p className="ffh-eyebrow">{publicDemo ? 'Prototype testing' : 'Prototype testing / Local AI'}</p>
         <h1 id="ff-title" tabIndex={-1}>What haven’t<br/>you <em>tested?</em></h1>
-        <p className="ffh-lead">Describe how your prototype will be used. A local AI suggests what could change. Test the scenarios your model supports and watch the results side by side in 3D.</p>
+        <p className="ffh-lead">{publicDemo ? 'Upload your prototype to an isolated hosted workspace over HTTPS, or try a sample test in this browser. Change an operating condition and compare the results side by side.' : 'Describe how your prototype will be used. A local AI suggests what could change. Test the scenarios your model supports and watch the results side by side in 3D.'}</p>
         <div className="ffh-actions">
-          <a className="ffh-primary" href={publicDemo ? '#/workspace' : '#/projects/new'}>{publicDemo ? 'Watch the bowl replay' : 'Start a project'} <span aria-hidden="true">{publicDemo ? '↗' : '+'}</span></a>
-          <a className="ffh-text-link" href={publicDemo ? '#/projects' : '#/projects/new?example=shelf'}>{publicDemo ? 'Browse prototype studies' : 'Try the shelf example'} <span aria-hidden="true">↗</span></a>
+          <a className="ffh-primary" href={newPrototypeHref}>{publicDemo ? 'Test your prototype' : 'Start a project'} <span aria-hidden="true">+</span></a>
+          <a className="ffh-text-link" href={sampleTestHref}>{publicDemo ? 'Try a beam test' : 'Try the shelf example'} <span aria-hidden="true">↗</span></a>
+          {publicDemo && <a className="ffh-text-link" href="#/workspace">Watch the bowl replay <span aria-hidden="true">↗</span></a>}
         </div>
       </div>
       <div className="ffh-art">

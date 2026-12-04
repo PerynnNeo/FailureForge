@@ -62,6 +62,7 @@ def create_app(data_dir: str | Path | None = None, web_dir: str | Path | None = 
     app.state.store, app.state.artifacts, app.state.data_dir = store, artifacts, root
     app.state.projects = projects
     app.state.scenarios = scenarios
+    app.state.cameras = cameras
     app.include_router(projects_router)
     app.include_router(scenario_router(scenarios))
     app.include_router(analysis_router(analyses))

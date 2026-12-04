@@ -1,0 +1,50 @@
+"""Package the full CPU workbench behind an on-demand Vercel Sandbox launcher."""
+import gzip
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import time
+
+
+def package(root, output, scratch, npm):
+    runtime = root / 'deploy/vercel-runtime'
+    func = output / 'functions/workspace-launch.func'
+    func.mkdir(parents=True)
+    full_web = scratch / 'full-web'
+    subprocess.run([npm, 'run', 'build', '--', '--outDir', str(full_web)], cwd=root / 'apps/web',
+                   env={**os.environ, 'VITE_FAILUREFORGE_PUBLIC_DEMO':'0'}, check=True)
+    inputs = [(root / filename, filename) for filename in ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'environment-app-lock.txt')]
+    for file in sorted((root / 'src/failureforge').rglob('*')):
+        if file.is_file() and (file.suffix == '.py' or ('visual_models' in file.parts and file.suffix in {'.json', '.stl', '.txt'})):
+            inputs.append((file, file.relative_to(root).as_posix()))
+    for file in sorted(full_web.rglob('*')):
+        if file.is_file():
+            inputs.append((file, 'apps/web/dist/' + file.relative_to(full_web).as_posix()))
+    # Include the bootstrap in the release identity so changes trigger an upgrade.
+    inputs.append((runtime / 'boot.py', 'deploy/boot.py'))
+    archive = func / 'workbench.tar.gz'
+    with archive.open('wb') as out, gzip.GzipFile(fileobj=out, mode='wb', mtime=0) as gz, tarfile.open(fileobj=gz, mode='w') as tar:
+        for file, name in inputs:
+            content = file.read_bytes()
+            info = tarfile.TarInfo(name); info.size = len(content); info.mode = 0o644
+            tar.addfile(info, io.BytesIO(content))
+    revision = hashlib.sha256(archive.read_bytes()).hexdigest()
+    (func / 'release.json').write_text(json.dumps({'hash':revision, 'built':int(time.time())}), encoding='utf-8')
+    # Keep the SDK dependencies in their native npm layout, including runtime assets and dynamic imports.
+    shutil.copy2(runtime / 'launcher.cjs', func / 'index.cjs')
+    shutil.copy2(runtime / 'boot.py', func / 'boot.py')
+    shutil.copy2(runtime / 'package.json', func / 'package.json')
+    shutil.copy2(runtime / 'package-lock.json', func / 'package-lock.json')
+    subprocess.run([npm, 'ci', '--omit=dev', '--no-audit', '--no-fund', '--ignore-scripts'], cwd=func, check=True)
+    (func / '.vc-config.json').write_text(json.dumps({'runtime':'nodejs22.x', 'handler':'index.cjs',
+            'launcherType':'Nodejs', 'maxDuration':300, 'shouldAddHelpers':True}), encoding='utf-8')
+    page = output / 'static/live/index.html'
+    page.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(runtime / 'launch.html', page)
+    return [{'src':'^/live/launch$', 'dest':'/workspace-launch'},
+            {'src':'^/live/?$', 'methods':['GET','HEAD'], 'dest':'/live/index.html'}]

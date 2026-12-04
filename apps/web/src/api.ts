@@ -1,4 +1,5 @@
 import { publicDemo } from './publicDemo';
+import { hostedGuest } from './hostedSession';
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
@@ -17,6 +18,7 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
       headers: { ...(options?.body ? { 'Content-Type': 'application/json' } : {}), ...options?.headers },
     });
     if (!response.ok) {
+      if (hostedGuest && response.status === 401) throw new ApiError('Your workspace session has expired. Reload the page to open your workspace.', 401);
       const error = await response.json().catch(() => null);
       const detail = error?.detail;
       const message = typeof detail === 'string' ? detail : Array.isArray(detail)

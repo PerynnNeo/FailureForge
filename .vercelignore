@@ -22,6 +22,15 @@
 !/deploy/vercel_routes.json
 !/deploy/demo_responses.zip
 !/deploy/demo_guide.html
+!/deploy/vercel_live.py
+!/deploy/vercel-runtime/
+/deploy/vercel-runtime/node_modules/
+!/environment-app-lock.txt
+!/src/
+/src/*
+!/src/failureforge/
+**/__pycache__/
+**/*.pyc
 !/examples/
 /examples/*
 !/examples/reciprocity-rig/

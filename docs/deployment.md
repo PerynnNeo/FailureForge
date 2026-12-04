@@ -1,26 +1,32 @@
 # Deploy FailureForge
 
-Use the public Vercel deployment for a judge or visitor. It includes recorded experiments and synchronized camera footage. Use the private deployment for a team that needs to upload a prototype, change operating conditions, save projects and run new simulations.
+The public Vercel deployment includes the full CPU workbench, an instant browser workbench, and the recorded studies. Visitors can upload their own prototypes and run supported simulations. The private Docker deployment is available for a team with its own storage and hardware.
 
-## Publish the recorded demo
+## Publish the Vercel workbench
 
 1. Push the deployment files to the Git branch you want Vercel to build. In the Vercel dashboard choose **Add New → Project** and import **PerynnNeo/FailureForge**.
-2. Use the repository root (`.`), select **Other** for the framework and choose Node.js **22.x**. Leave the install, build and output settings at their repository defaults. The public demo needs no environment variables.
-3. Choose **Deploy**. Open the generated URL, select **Watch the bowl replay**, then **Play matched recordings**. Switch from **Main** to **Wrist** while comparing the runs. The reference places the bowl in 89 steps. The same starting state reaches the 280-step timeout with the camera shifted 7.74 mm.
-4. Open `/demo.html` on the deployment for direct links to the packaging lift, thermal enclosure, NIST physical trial and scenario reviews. For a judge-facing URL, open it in a signed-out browser and confirm your Vercel access settings allow visitors to watch.
+2. Use the repository root (`.`), select **Other** for the framework and choose Node.js **22.x**. Leave the install, build and output settings at their repository defaults. The public deployment uses the project’s Vercel OIDC identity to start Sandbox compute. The SDK needs Node 22.19 or later. [Sandbox authentication](https://vercel.com/docs/sandbox)
+3. Choose **Deploy**. Open `/live/?start=project` on the generated URL and select **Open my workbench**. Create a project, upload the model or measurements, choose a supported analysis, run it and open its evidence. The first launch installs the pinned CPU solver and camera dependencies. Return to `/live/` in the same browser to resume your workspace. Clearing the site cookie removes that browser’s ability to reopen its earlier projects. Export evidence you need to retain.
+4. For an instant comparison open `/#/test`. Choose a sample or import a supported reference JSON, change an operating condition and compare the newly calculated results and synchronized 3D views. These projects are stored in the browser. `/demo.html` links the original bowl camera recordings, the lift, thermal and NIST studies. Check the production URL in a signed-out browser to verify visitor access.
 
 You can also deploy from this checkout with the Vercel CLI. Run `npx vercel` from the repository root for a preview. When you are ready to publish the production URL, run `npx vercel --prod`. [Vercel Git deployments](https://vercel.com/docs/deployments/deploying-from-git) · [Vercel CLI deployments](https://vercel.com/docs/cli/deploying-from-cli)
 
 ### Build locally
 
-From the repository root with Node.js 22 and Python 3.11 or later, run the following commands. The second command produces `.vercel/output` using the same build script as the hosted project.
+From the repository root with Node.js 22.19 or later and Python 3.11 or later, run the following commands. The second command produces `.vercel/output` using the same build script as the hosted project.
 
 ```sh
 npm ci --prefix apps/web --include=dev
 python deploy/build_vercel.py
 ```
 
-The build checks the recorded evidence against its hashes. It writes the web app, selected API responses, supporting measurements, videos and original case ZIP to the static output. The study guide links the recording credits, including the terms for the scanned dishes and HOPE prop visible in the bowl scene. Vercel routes the app’s read requests to those files. Video players can seek with HTTP byte ranges. Playback works with the laptop switched off. The public build accepts no writes. [Vercel Build Output API](https://vercel.com/docs/build-output-api)
+The build verifies the saved evidence and bundles the full web app, Python solver sources and a Node launch function. The study guide links the recording credits. Saved videos and browser-only tests remain available when hosted CPU compute is paused. [Vercel Build Output API](https://vercel.com/docs/build-output-api)
+
+### Hosted compute and storage
+
+An explicit launch starts or resumes one named Vercel Sandbox for the production project. The function exchanges a short-lived, one-use ticket for a guest session on the workspace origin. Each guest has a separate SQLite database, project files, jobs and camera recordings. Uploads and media go directly to the workspace. Preview deployments use separate sandbox names. The app exports the original evidence bundles through the normal project screens.
+
+The CPU sandbox runs for up to 45 minutes per session and keeps its most recent snapshot for seven days. Reopen `/live/` to resume after it sleeps. Hobby compute has monthly quotas and pauses at its included limit. Fresh LIBERO/SmolVLA inference still needs a qualified GPU host, and open-ended local-model scenario generation needs Ollama. The recorded RTX 5090 experiment plays on the site independently. [Vercel persistence](https://vercel.com/docs/sandbox/concepts/persistent-sandboxes) · [Vercel usage limits](https://vercel.com/docs/sandbox/pricing) · [GPU host qualification](robotics-setup.md)
 
 ## Deploy a private workbench
 

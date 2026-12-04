@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import '@fontsource-variable/space-grotesk';
 import liftEvidence from '../../../output/verification/lift-hold-replay.json';
-import { publicDemo } from './publicDemo';
+import { publicDemo, workbenchHref } from './publicDemo';
 import LandingHero, { LandingNav } from './LandingHero';
 import LandingWorkflow from './LandingWorkflow';
 import './landing.css';
@@ -171,7 +171,7 @@ export default function LandingPage() {
     </main>
     <footer className="ff-page-footer"><div className="ff-width">
       <a className="ff-footer-brand" href="#/" onClick={() => jump('ff-main')} aria-label="FailureForge home"><img src="/favicon.svg" alt="" width="32" height="32"/>FailureForge</a>
-      <div><a href="#/projects">{publicDemo ? 'Saved projects' : 'My projects'}</a>{publicDemo ? <a href="/demo.html">Saved studies</a> : <a href="#/settings">Settings</a>}<a href={archive}>GitHub <Arrow external/></a></div>
+      <div><a href={publicDemo ? workbenchHref : '#/projects'}>{publicDemo ? 'My workbench' : 'My projects'}</a>{publicDemo ? <a href="/demo.html">Saved studies</a> : <a href="#/settings">Settings</a>}<a href={archive}>GitHub <Arrow external/></a></div>
     </div></footer>
   </div>;
 }
